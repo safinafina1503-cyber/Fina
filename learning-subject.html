@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learning Subject — Website Pribadi</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg-blue-light: #F0F7FF;
+  --bg-blue-soft: #E0F2FE;
+  --primary-blue: #3B82F6;
+  --primary-blue-hover: #2563EB;
+  --brand-dark: #1E3A8A;
+  --text-dark: #0F172A;
+  --text-muted: #475569;
+  --white: #FFFFFF;
+  --border-blue: #BAE6FD;
+  --shadow-soft: 0 12px 28px -6px rgba(59, 130, 246, 0.16), 0 8px 12px -6px rgba(59, 130, 246, 0.08);
+  --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.05);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 45%, #E0F2FE 100%);
+  color: var(--text-dark);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.6;
+}
+
+/* Navbar */
+header {
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(186, 230, 253, 0.7);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.nav-container {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 1.1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--brand-dark);
+  text-decoration: none;
+  letter-spacing: -0.5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.logo span {
+  color: var(--primary-blue);
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--text-dark);
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: color 0.2s ease;
+  padding: 0.4rem 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--primary-blue);
+  font-weight: 600;
+}
+
+/* Dropdown Menu for Learning Subject */
+.dropdown {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 240px;
+  background: var(--white);
+  border-radius: 14px;
+  box-shadow: 0 15px 35px rgba(30, 58, 138, 0.12);
+  border: 1px solid var(--border-blue);
+  padding: 0.6rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: all 0.25s ease;
+  list-style: none;
+}
+
+.dropdown:hover > .dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.dropdown-item {
+  position: relative;
+}
+
+.dropdown-item > a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.65rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: var(--text-dark);
+  width: 100%;
+}
+
+.dropdown-item > a:hover {
+  background-color: var(--bg-blue-light);
+  color: var(--primary-blue);
+}
+
+.sub-dropdown-menu {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  margin-left: 0.4rem;
+  min-width: 180px;
+  background: var(--white);
+  border-radius: 14px;
+  box-shadow: 0 15px 35px rgba(30, 58, 138, 0.12);
+  border: 1px solid var(--border-blue);
+  padding: 0.5rem;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(8px);
+  transition: all 0.25s ease;
+  list-style: none;
+}
+
+.dropdown-item:hover > .sub-dropdown-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+
+.sub-dropdown-menu a {
+  display: block;
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: var(--text-dark);
+}
+
+.sub-dropdown-menu a:hover {
+  background-color: var(--bg-blue-light);
+  color: var(--primary-blue);
+}
+
+/* Mobile Menu Toggle */
+.menu-toggle {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: var(--brand-dark);
+  cursor: pointer;
+}
+
+/* Main Content */
+main {
+  flex: 1;
+  max-width: 1140px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 3.5rem 2rem;
+}
+
+/* Hero Section with Photo Slot (Beranda) */
+.hero-split {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 3.5rem;
+  padding: 2.5rem 0;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--border-blue);
+  padding: 0.45rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--brand-dark);
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 10px rgba(59, 130, 246, 0.08);
+}
+
+.hero-text h1 {
+  font-size: clamp(2.2rem, 4.5vw, 3.35rem);
+  font-weight: 800;
+  color: var(--text-dark);
+  letter-spacing: -1px;
+  line-height: 1.18;
+  margin-bottom: 1.15rem;
+}
+
+.hero-text h1 span {
+  color: var(--primary-blue);
+}
+
+.hero-text p {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  margin-bottom: 2.25rem;
+  max-width: 560px;
+}
+
+.btn-group {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.7rem;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: all 0.25s ease;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-primary {
+  background-color: var(--primary-blue);
+  color: var(--white);
+  box-shadow: var(--shadow-soft);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-blue-hover);
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background-color: var(--white);
+  color: var(--text-dark);
+  border: 1px solid var(--border-blue);
+  box-shadow: var(--shadow-card);
+}
+
+.btn-secondary:hover {
+  border-color: var(--primary-blue);
+  color: var(--primary-blue);
+  transform: translateY(-2px);
+}
+
+/* Photo Frame Container on Beranda */
+.hero-photo-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-frame {
+  position: relative;
+  width: 100%;
+  max-width: 370px;
+  aspect-ratio: 4 / 5;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #DBEAFE 0%, #EFF6FF 100%);
+  border: 3px solid var(--white);
+  box-shadow: 0 20px 40px -12px rgba(30, 58, 138, 0.16);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.5rem;
+}
+
+.photo-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+.photo-frame.has-image img {
+  display: block;
+}
+
+.photo-frame.has-image .photo-placeholder {
+  display: none;
+}
+
+.photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--brand-dark);
+}
+
+.photo-placeholder-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--primary-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.85rem;
+  box-shadow: var(--shadow-card);
+}
+
+.photo-placeholder strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.photo-placeholder span {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  max-width: 240px;
+}
+
+.photo-upload-hint {
+  margin-top: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--primary-blue);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border-blue);
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.photo-upload-hint:hover {
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+}
+
+/* Page Header & Breadcrumb */
+.page-header {
+  margin-bottom: 2.5rem;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.breadcrumb a {
+  color: var(--primary-blue);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.page-header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 0.5rem;
+}
+
+.page-header p {
+  color: var(--text-muted);
+  font-size: 1rem;
+  max-width: 700px;
+}
+
+/* Cards Grid */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.75rem;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border-blue);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-soft);
+}
+
+.card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background-color: var(--bg-blue-soft);
+  color: var(--primary-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.card h2, .card h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 0.6rem;
+}
+
+.card p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.card-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background-color: var(--bg-blue-soft);
+  color: var(--brand-dark);
+  margin-bottom: 0.85rem;
+}
+
+/* Gallery Grid */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.gallery-card {
+  background: var(--white);
+  border: 1px solid var(--border-blue);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gallery-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-soft);
+}
+
+.gallery-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(135deg, #DBEAFE, #E0F2FE);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--brand-dark);
+  font-size: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gallery-caption {
+  padding: 1.15rem 1.25rem;
+}
+
+.gallery-caption h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 0.25rem;
+}
+
+.gallery-caption p {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+/* Task Item */
+.task-item {
+  background: var(--white);
+  border: 1px solid var(--border-blue);
+  border-radius: 16px;
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  box-shadow: var(--shadow-card);
+}
+
+.task-info h3 {
+  font-size: 1.15rem;
+  color: var(--text-dark);
+  margin-bottom: 0.35rem;
+}
+
+.task-info p {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.task-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+  color: var(--brand-dark);
+  font-weight: 500;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  padding: 1.75rem 2rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  border-top: 1px solid rgba(186, 230, 253, 0.7);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+  .hero-split {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 2.5rem;
+  }
+
+  .hero-text p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .btn-group {
+    justify-content: center;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .nav-links {
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--white);
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border-blue);
+    gap: 1rem;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.06);
+  }
+
+  .nav-links.open {
+    display: flex;
+  }
+
+  .dropdown-menu,
+  .sub-dropdown-menu {
+    position: static;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    box-shadow: none;
+    border: none;
+    border-left: 2px solid var(--border-blue);
+    border-radius: 0;
+    margin-left: 0.75rem;
+    padding: 0.25rem 0 0.25rem 0.75rem;
+  }
+}
+</style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="logo">Ruang<span>Ku.</span></a>
+      <button class="menu-toggle" aria-label="Buka Menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+      <ul class="nav-links">
+        <li><a href="index.html" >Beranda</a></li>
+        <li><a href="tentang.html" >Tentang</a></li>
+        <li class="dropdown">
+          <a href="learning-subject.html" class="active">Learning Subject ▾</a>
+          <ul class="dropdown-menu">
+            <li class="dropdown-item">
+              <a href="manajemen-strategik.html">Manajemen Strategik ▸</a>
+              <ul class="sub-dropdown-menu">
+                <li><a href="tugas-manajemen-strategik.html">📄 Tugas</a></li>
+              </ul>
+            </li>
+            <li class="dropdown-item">
+              <a href="statistika-bisnis.html">Statistika Bisnis ▸</a>
+              <ul class="sub-dropdown-menu">
+                <li><a href="tugas-statistika-bisnis.html">📄 Tugas</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li><a href="galeri.html" >Galeri</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    
+        <div class="page-header">
+          <div class="breadcrumb"><a href="index.html">Beranda</a> <span>/</span> <span>Learning Subject</span></div>
+          <h1>Learning Subject</h1>
+          <p>Kumpulan mata kuliah, ringkasan materi, dan arsip pengerjaan tugas perkuliahan.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div>
+              <div class="card-icon">🧭</div>
+              <span class="tag">Mata Kuliah 01</span>
+              <h2>Manajemen Strategik</h2>
+              <p>Mempelajari formulasi, implementasi, dan evaluasi strategi organisasi untuk menciptakan keunggulan bersaing yang berkelanjutan.</p>
+            </div>
+            <div class="card-actions">
+              <a href="manajemen-strategik.html" class="btn btn-primary">Buka Mata Kuliah</a>
+              <a href="tugas-manajemen-strategik.html" class="btn btn-secondary">📄 Tugas</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div>
+              <div class="card-icon">📊</div>
+              <span class="tag">Mata Kuliah 02</span>
+              <h2>Statistika Bisnis</h2>
+              <p>Penerapan metode statistik deskriptif dan inferensial dalam mengolah serta menganalisis data untuk keputusan bisnis.</p>
+            </div>
+            <div class="card-actions">
+              <a href="statistika-bisnis.html" class="btn btn-primary">Buka Mata Kuliah</a>
+              <a href="tugas-statistika-bisnis.html" class="btn btn-secondary">📄 Tugas</a>
+            </div>
+          </div>
+        </div>
+        
+  </main>
+
+  <footer>
+    &copy; 2026 Website Pribadi. Dibuat dengan nuansa biru lembut.
+  </footer>
+</body>
+</html>
