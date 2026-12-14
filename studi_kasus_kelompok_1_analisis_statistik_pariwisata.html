@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studi Kasus Kelompok 1: Analisis Kunjungan Objek Wisata</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-btn.active {
+            background-color: #1e1b4b; /* indigo-950 */
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(30, 27, 75, 0.25);
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (Pengganti alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-indigo-950 via-indigo-900 to-slate-900 text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span class="px-2.5 py-0.5 text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-full">
+                            Tugas Proyek Kelompok 1
+                        </span>
+                        <span class="px-2.5 py-0.5 text-xs font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 rounded-full">
+                            Tema: Pariwisata &bull; Kunjungan Destinasi
+                        </span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight">
+                        Analisis Statistik Kunjungan Objek Wisata (Uji t Satu Sampel)
+                    </h1>
+                    <p class="text-indigo-200 text-sm sm:text-base mt-1">
+                        Statistika Bisnis dan Analitika Data &bull; Wilayah: Provinsi Jawa Barat (2024)
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-4 py-2 text-right">
+                        <div class="text-xs text-indigo-200">Populasi (N) / Sampel (n)</div>
+                        <div class="text-lg font-bold text-emerald-400"><span id="header-N">65</span> / <span id="header-n">30</span></div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-4 py-2 text-right">
+                        <div class="text-xs text-indigo-200">Patokan (&mu;<sub>0</sub>)</div>
+                        <div id="header-mu0" class="text-lg font-bold text-white">50.000</div>
+                    </div>
+                    <button onclick="openPresentation()" class="inline-flex items-center gap-2 px-4 py-3 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-sm rounded-xl shadow-md transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"></path></svg>
+                        Mode Presentasi (10 Slide)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigasi Dashboard (Tab 1 - 5) -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center gap-2 overflow-x-auto py-3 no-scrollbar" role="tablist">
+                <button onclick="switchTab('tab1')" id="btn-tab1" class="tab-btn active whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                    1. Pengantar
+                </button>
+                <button onclick="switchTab('tab2')" id="btn-tab2" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                    2. Ukuran Statistik
+                </button>
+                <button onclick="switchTab('tab3')" id="btn-tab3" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                    3. Normal &amp; Sampling
+                </button>
+                <button onclick="switchTab('tab4')" id="btn-tab4" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                    4. Sampling &amp; Estimasi
+                </button>
+                <button onclick="switchTab('tab5')" id="btn-tab5" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                    5. Uji Hipotesis
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ==================== TAB 1: PENGANTAR ==================== -->
+        <section id="tab1" class="tab-panel fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">1. Pengantar, Masalah Bisnis &amp; Sumber Data</h2>
+                        <p class="text-sm text-slate-500">Definisi populasi, unit analisis, metadata sumber, serta pengacakan sampel (SRS).</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="resampleSRS()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-900 hover:bg-indigo-800 text-white text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            Acak Ulang 30 Sampel (SRS)
+                        </button>
+                        <label class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                            Unggah CSV Sendiri
+                            <input type="file" id="csv-upload" accept=".csv" class="hidden" onchange="handleCSVUpload(event)">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Masalah Bisnis & Patokan -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-indigo-50/60 border border-indigo-100 rounded-xl p-5">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-900 mb-2">Masalah Bisnis Spesifik</h3>
+                        <p class="text-slate-700 text-sm leading-relaxed">
+                            Dinas Pariwisata Provinsi Jawa Barat perlu mengevaluasi apakah rata-rata jumlah kunjungan wisatawan per objek wisata pada tahun 2024 telah melampaui atau berbeda dari target kinerja tahunan yang disepakati sebesar <strong>50.000 kunjungan/tahun</strong>. Hasil ini digunakan untuk menentukan prioritas alokasi anggaran promosi dan pengembangan infrastruktur destinasi.
+                        </p>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-5">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-emerald-900 mb-2">Nilai Pembanding (&mu;<sub>0</sub>) Sebelum Melihat Sampel</h3>
+                        <div class="flex items-baseline gap-2 mb-2">
+                            <span id="t1-mu0-display" class="text-3xl font-extrabold text-emerald-700">50.000</span>
+                            <span class="text-sm font-medium text-emerald-800">kunjungan / objek wisata / tahun</span>
+                        </div>
+                        <p class="text-slate-700 text-xs leading-relaxed">
+                            *Nilai &mu;<sub>0</sub> ditetapkan <strong>sebelum</strong> pengambilan sampel sebagai target simulasi kinerja tahunan destinasi wisata daerah (asumsi latihan, bukan angka baku pemerintah). Anda dapat menyesuaikan nilai &mu;<sub>0</sub> pada tab <strong>5. Uji Hipotesis</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Definisi Operasional & Sumber Data -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                        <div class="text-xs font-semibold text-slate-500 uppercase">Populasi &amp; Wilayah</div>
+                        <div class="text-sm font-semibold text-slate-900 mt-1">Seluruh objek wisata yang tercatat di Provinsi Jawa Barat pada tahun 2024 (<span id="t1-N">65</span> unit dalam kerangka).</div>
+                    </div>
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                        <div class="text-xs font-semibold text-slate-500 uppercase">Unit Analisis</div>
+                        <div class="text-sm font-semibold text-slate-900 mt-1">1 baris = 1 objek wisata unik (tanpa duplikasi, subtotal, atau gabungan tahun).</div>
+                    </div>
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                        <div class="text-xs font-semibold text-slate-500 uppercase">Variabel Terukur</div>
+                        <div class="text-sm font-semibold text-slate-900 mt-1">Jumlah kunjungan wisatawan (numerik rasio, satuan: orang/kunjungan per tahun).</div>
+                    </div>
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                        <div class="text-xs font-semibold text-slate-500 uppercase">Parameter (&mu;) &amp; Statistik (x&#772;)</div>
+                        <div class="text-sm font-semibold text-slate-900 mt-1">&mu;: Rerata kunjungan seluruh populasi.<br>x&#772;: Rerata kunjungan dari 30 sampel acak.</div>
+                    </div>
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                        <div class="text-xs font-semibold text-slate-500 uppercase">Periode Pengamatan</div>
+                        <div class="text-sm font-semibold text-slate-900 mt-1">Tahun Kalender 2024 (1 periode seragam).</div>
+                    </div>
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                        <div class="text-xs font-semibold text-slate-500 uppercase">Sumber Data &amp; Metadata</div>
+                        <div class="text-sm font-semibold text-slate-900 mt-1">
+                            Open Data Jabar / BPS Jawa Barat<br>
+                            <a href="https://opendata.jabarprov.go.id" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline text-xs break-all">https://opendata.jabarprov.go.id</a>
+                            <span class="block text-xs font-normal text-slate-500 mt-0.5">Diakses: Desember 2026</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Batas Kesimpulan -->
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-3 mb-6">
+                    <svg class="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    <div class="text-xs sm:text-sm text-amber-900">
+                        <strong>Batas Kesimpulan:</strong> Hasil analisis hanya berlaku untuk populasi objek wisata yang terdata dalam kerangka di Jawa Barat pada periode 2024. Hasil uji hipotesis bukan bukti hubungan sebab-akibat (kausalitas) dan tidak dapat digeneralisasikan ke provinsi lain atau tahun yang berbeda.
+                    </div>
+                </div>
+
+                <!-- Ringkasan 30 ID Terpilih -->
+                <div class="bg-indigo-50/50 border border-indigo-100 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-bold text-indigo-950">30 ID Sampel Terpilih Saat Ini (Simple Random Sampling)</h3>
+                        <span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">n = 30 unik</span>
+                    </div>
+                    <div id="selected-ids-badges" class="flex flex-wrap gap-1.5">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                    <p class="text-xs text-slate-500 mt-3">Format CSV untuk unggah data sendiri: kolom <code>id,nama,wilayah,kunjungan</code> (minimal 60 baris data valid).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: UKURAN STATISTIK ==================== -->
+        <section id="tab2" class="tab-panel hidden fade-in space-y-6">
+            <!-- Kartu Metrik Deskriptif -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500 uppercase">Ukuran Sampel (n)</div>
+                    <div id="stat-n" class="text-2xl font-bold text-indigo-950 mt-1">30</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500 uppercase">Mean (x&#772;)</div>
+                    <div id="stat-mean" class="text-2xl font-bold text-emerald-600 mt-1">-</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500 uppercase">Median</div>
+                    <div id="stat-median" class="text-2xl font-bold text-indigo-950 mt-1">-</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500 uppercase">Simpangan Baku (s)</div>
+                    <div id="stat-sd" class="text-2xl font-bold text-indigo-950 mt-1">-</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500 uppercase">Minimum</div>
+                    <div id="stat-min" class="text-xl font-bold text-slate-800 mt-1">-</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500 uppercase">Maksimum</div>
+                    <div id="stat-max" class="text-xl font-bold text-slate-800 mt-1">-</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500 uppercase">Rentang (Range)</div>
+                    <div id="stat-range" class="text-xl font-bold text-slate-800 mt-1">-</div>
+                </div>
+                <div class="bg-indigo-950 p-4 rounded-2xl border border-indigo-900 shadow-sm text-white">
+                    <div class="text-xs font-semibold text-indigo-200 uppercase">Total Kunjungan Sampel</div>
+                    <div id="stat-sum" class="text-xl font-bold text-emerald-400 mt-1">-</div>
+                </div>
+            </div>
+
+            <!-- Grafik Batang 30 Sampel -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <h3 class="text-base font-bold text-slate-900 mb-1">Visualisasi Kunjungan 30 Objek Wisata Terpilih</h3>
+                <p class="text-xs text-slate-500 mb-4">Perbandingan jumlah kunjungan antar destinasi dalam sampel acak</p>
+                <div class="relative h-72 w-full">
+                    <canvas id="sampleBarChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Tabel 30 Sampel Terpilih -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Daftar 30 Sampel Terpilih</h3>
+                        <p class="text-xs text-slate-500">Data bersih hasil Simple Random Sampling tanpa pengembalian</p>
+                    </div>
+                    <input type="text" id="search-sample" oninput="renderSampleTable()" placeholder="Cari nama objek wisata..." class="px-3.5 py-2 border border-slate-300 rounded-xl text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-96">
+                    <table class="min-w-full divide-y divide-slate-200 text-sm">
+                        <thead class="bg-slate-100 sticky top-0 z-10">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">No</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">ID</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Nama Objek Wisata</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-700">Kabupaten / Kota</th>
+                                <th class="px-4 py-3 text-right font-semibold text-slate-700">Kunjungan (2024)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sample-table-body" class="divide-y divide-slate-200 bg-white">
+                            <!-- Diisi oleh JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: NORMAL & SAMPLING ==================== -->
+        <section id="tab3" class="tab-panel hidden fade-in space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-900 mb-1">Histogram Distribusi Frekuensi</h3>
+                    <p class="text-xs text-slate-500 mb-4">Bentuk sebaran pengamatan 30 objek wisata terpilih</p>
+                    <div class="relative h-72 w-full">
+                        <canvas id="histogramChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-900 mb-1">Deteksi Outlier (Metode IQR &amp; Sebaran)</h3>
+                    <p class="text-xs text-slate-500 mb-4">Titik merah menandakan outlier di luar batas [Q1 - 1.5&times;IQR, Q3 + 1.5&times;IQR]</p>
+                    <div class="relative h-72 w-full">
+                        <canvas id="outlierChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-bold text-slate-900">Standard Error &amp; Deteksi Outlier (IQR)</h3>
+                        <div class="px-3 py-1.5 bg-indigo-950 text-white rounded-xl text-xs font-bold">
+                            SE = <span id="stat-se" class="text-emerald-400">-</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 text-sm">
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <span class="text-xs text-slate-500 block">Kuartil 1 (Q1)</span>
+                            <strong id="iqr-q1" class="text-slate-900">-</strong>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <span class="text-xs text-slate-500 block">Kuartil 3 (Q3)</span>
+                            <strong id="iqr-q3" class="text-slate-900">-</strong>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <span class="text-xs text-slate-500 block">IQR (Q3 - Q1)</span>
+                            <strong id="iqr-val" class="text-slate-900">-</strong>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <span class="text-xs text-slate-500 block">Batas Atas (Q3 + 1.5&times;IQR)</span>
+                            <strong id="iqr-upper" class="text-slate-900">-</strong>
+                        </div>
+                    </div>
+                    <div id="outlier-list-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 mb-1">Sebaran Pengamatan vs Sebaran Estimator</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            <strong>Sebaran Pengamatan (s):</strong> Mengukur keragaman jumlah kunjungan antar objek wisata individu. Nilai <em>s</em> yang besar menunjukkan ketimpangan popularitas antar destinasi.<br><br>
+                            <strong>Sebaran Estimator (SE = s/&radic;n):</strong> Mengukur ketidakpastian atau presisi rata-rata sampel (x&#772;) dalam mengestimasi rata-rata populasi (&mu;). Semakin besar ukuran sampel <em>n</em>, semakin kecil <em>SE</em>.
+                        </p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-100">
+                        <h4 class="text-sm font-bold text-indigo-950 mb-1">Komentar Normalitas</h4>
+                        <p id="normality-comment" class="text-xs sm:text-sm text-indigo-900 leading-relaxed">
+                            <!-- Diisi oleh JS -->
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: SAMPLING & ESTIMASI ==================== -->
+        <section id="tab4" class="tab-panel hidden fade-in space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <h2 class="text-lg font-bold text-slate-900">Kerangka Sampel, Pengacakan &amp; Potensi Bias</h2>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                        <h3 class="text-sm font-bold text-slate-800 mb-2">Langkah Pengacakan (Simple Random Sampling)</h3>
+                        <ol class="text-xs sm:text-sm text-slate-600 space-y-1.5 list-decimal list-inside">
+                            <li>Susun kerangka populasi unik dari ID 1 s.d. <span id="t4-N-step">65</span> objek wisata.</li>
+                            <li>Lakukan pengacakan tanpa pengembalian menggunakan algoritma <em>Fisher-Yates Shuffle</em>.</li>
+                            <li>Ambil 30 ID pertama hasil acakan sebagai sampel representatif.</li>
+                            <li>Verifikasi tidak ada duplikasi unit maupun gabungan tahun.</li>
+                        </ol>
+                    </div>
+                    <div class="p-4 bg-amber-50/70 rounded-xl border border-amber-200 text-xs sm:text-sm text-amber-900 leading-relaxed">
+                        <strong>Evaluasi Bias &amp; Fraksi Sampel:</strong> Metode SRS meminimalkan bias seleksi karena setiap destinasi memiliki peluang terpilih yang sama. Namun, potensi bias cakupan (<em>coverage bias</em>) tetap ada jika terdapat objek wisata kecil yang belum tercatat di portal resmi. Karena fraksi sampel (<span id="t4-fraction-inline">-</span>) melebihi 5%, estimasi varians tanpa faktor koreksi populasi terbatas (FPC) cenderung sedikit lebih konservatif.
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-bold text-slate-900">Estimasi Titik &amp; Interval Kepercayaan 95%</h2>
+                        <span class="px-2.5 py-1 bg-indigo-100 text-indigo-800 text-xs font-bold rounded-lg">df = <span id="t4-df">29</span></span>
+                    </div>
+
+                    <div class="p-5 bg-emerald-50 border border-emerald-200 rounded-xl">
+                        <div class="text-xs font-semibold text-emerald-800 uppercase">Interval Kepercayaan 95% (Berbasis Distribusi t)</div>
+                        <div id="ci-result" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">-</div>
+                        <div class="text-xs text-emerald-800 mt-2">
+                            Rumus: x&#772; &plusmn; t<sub>0.025, df</sub> &times; SE &nbsp;|&nbsp; t<sub>kritis</sub> = <span id="ci-tcrit">2.0452</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-sm">
+                        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                            <span class="text-xs text-slate-500 block">Estimasi Titik (x&#772;)</span>
+                            <strong id="t4-mean" class="text-lg text-slate-900">-</strong>
+                        </div>
+                        <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+                            <span class="text-xs text-slate-500 block">Fraksi Sampel (n / N)</span>
+                            <strong id="t4-fraction" class="text-lg text-slate-900">-</strong>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        <strong>Interpretasi:</strong> Dengan tingkat kepercayaan 95%, kita meyakini bahwa rata-rata jumlah kunjungan seluruh objek wisata di Jawa Barat pada tahun 2024 berada di dalam rentang interval di atas.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: UJI HIPOTESIS ==================== -->
+        <section id="tab5" class="tab-panel hidden fade-in space-y-6">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">5. Uji Hipotesis: Uji t Satu Sampel (&alpha; = 0,05)</h2>
+                        <p class="text-sm text-slate-500">Pengujian apakah rerata kunjungan objek wisata berbeda dari nilai pembanding (&mu;<sub>0</sub>).</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="flex items-center gap-2 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5">
+                            <label for="input-mu0" class="text-xs font-semibold text-slate-600">Patokan (&mu;<sub>0</sub>):</label>
+                            <input type="number" id="input-mu0" value="50000" step="1000" onchange="updateAllCalculations()" class="w-28 text-sm font-bold text-indigo-950 bg-transparent focus:outline-none">
+                        </div>
+                        <select id="hypothesis-tail" onchange="updateAllCalculations()" class="px-3.5 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="two">Dua Arah (H1: &mu; &ne; &mu;0)</option>
+                            <option value="right">Satu Arah Kanan (H1: &mu; &gt; &mu;0)</option>
+                            <option value="left">Satu Arah Kiri (H1: &mu; &lt; &mu;0)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-indigo-50/70 border border-indigo-100 rounded-xl text-sm text-indigo-950 mb-6">
+                    <div id="h0-text"><strong>H<sub>0</sub>:</strong> &mu; = 50.000 kunjungan/tahun</div>
+                    <div id="h1-text" class="mt-1"><strong>H<sub>1</sub>:</strong> &mu; &ne; 50.000 kunjungan/tahun (Uji Dua Arah)</div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-center">
+                        <span class="text-xs text-slate-500 block">Derajat Bebas (df)</span>
+                        <strong id="t5-df" class="text-xl text-slate-900">29</strong>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-center">
+                        <span class="text-xs text-slate-500 block">t-hitung</span>
+                        <strong id="t5-tstat" class="text-xl text-indigo-950">-</strong>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-center">
+                        <span class="text-xs text-slate-500 block">t-kritis (&alpha;=0,05)</span>
+                        <strong id="t5-tcrit" class="text-xl text-slate-800">-</strong>
+                    </div>
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-center">
+                        <span class="text-xs text-slate-500 block">p-value</span>
+                        <strong id="t5-pval" class="text-xl text-emerald-700">-</strong>
+                    </div>
+                </div>
+
+                <div id="decision-box" class="p-4 rounded-xl border text-sm font-semibold mb-6">
+                    <!-- Diisi oleh JS -->
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="p-5 bg-slate-50 rounded-xl border border-slate-200">
+                        <h3 class="text-base font-bold text-slate-900 mb-2">Makna Bisnis &amp; Rekomendasi</h3>
+                        <p id="business-meaning" class="text-sm text-slate-600 leading-relaxed">
+                            <!-- Diisi oleh JS -->
+                        </p>
+                    </div>
+                    <div class="p-5 bg-slate-50 rounded-xl border border-slate-200">
+                        <h3 class="text-base font-bold text-slate-900 mb-2">Keterbatasan Analisis</h3>
+                        <ul class="text-sm text-slate-600 space-y-1.5 list-disc list-inside">
+                            <li>Adanya <em>outlier</em> (destinasi super-populer) dapat menarik rata-rata ke atas dan memperbesar simpangan baku.</li>
+                            <li>Distribusi kunjungan pariwisata umumnya menceng ke kanan (<em>right-skewed</em>), sehingga median sering kali lebih representatif.</li>
+                            <li>Hasil uji tidak membuktikan hubungan sebab-akibat dan hanya berlaku untuk Jawa Barat tahun 2024.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL MODE PRESENTASI (10 SLIDE) ==================== -->
+    <div id="presentation-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 text-white w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden border border-slate-700 flex flex-col">
+            <!-- Slide Header -->
+            <div class="bg-slate-950/80 px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 bg-emerald-500/20 text-emerald-300 text-xs font-bold rounded-full border border-emerald-500/30">
+                        Slide <span id="slide-num">1</span> / 10
+                    </span>
+                    <span id="slide-title-bar" class="text-sm font-semibold text-slate-300 hidden sm:inline">Judul &amp; Sumber Data</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="prevSlide()" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-semibold transition cursor-pointer">&larr; Prev</button>
+                    <button onclick="nextSlide()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 rounded-lg text-xs font-semibold transition cursor-pointer">Next &rarr;</button>
+                    <button onclick="closePresentation()" class="ml-2 px-3 py-1.5 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg text-xs font-semibold transition cursor-pointer">Tutup</button>
+                </div>
+            </div>
+
+            <!-- Slide Body -->
+            <div id="slide-content" class="p-8 sm:p-12 min-h-[380px] flex flex-col justify-center">
+                <!-- Diisi oleh JS -->
+            </div>
+
+            <!-- Slide Progress Dots -->
+            <div class="bg-slate-950/60 px-6 py-3 flex justify-center gap-1.5" id="slide-dots">
+                <!-- Diisi oleh JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div>&copy; 2026 Kelompok 1 &bull; Statistika Bisnis dan Analitika Data</div>
+            <div>Studi Kasus Pariwisata &mdash; Kunjungan Destinasi</div>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // 1. DATASET POPULASI (N = 65 Objek Wisata di Jawa Barat, 2024)
+        const defaultPopulation = [
+            { id: 1, nama: "Kawah Putih Ciwidey", wilayah: "Kab. Bandung", kunjungan: 145200 },
+            { id: 2, nama: "Tangkuban Parahu", wilayah: "Kab. Bandung Barat", kunjungan: 185400 },
+            { id: 3, nama: "Farmhouse Lembang", wilayah: "Kab. Bandung Barat", kunjungan: 124000 },
+            { id: 4, nama: "Floating Market Lembang", wilayah: "Kab. Bandung Barat", kunjungan: 112500 },
+            { id: 5, nama: "Situ Patenggang", wilayah: "Kab. Bandung", kunjungan: 78400 },
+            { id: 6, nama: "Ranca Upas", wilayah: "Kab. Bandung", kunjungan: 95600 },
+            { id: 7, nama: "Taman Safari Indonesia", wilayah: "Kab. Bogor", kunjungan: 245000 },
+            { id: 8, nama: "Kebun Raya Bogor", wilayah: "Kota Bogor", kunjungan: 198000 },
+            { id: 9, nama: "Pantai Pangandaran", wilayah: "Kab. Pangandaran", kunjungan: 215000 },
+            { id: 10, nama: "Green Canyon (Cukang Taneuh)", wilayah: "Kab. Pangandaran", kunjungan: 68500 },
+            { id: 11, nama: "Pantai Batu Karas", wilayah: "Kab. Pangandaran", kunjungan: 54200 },
+            { id: 12, nama: "Pantai Santolo", wilayah: "Kab. Garut", kunjungan: 48900 },
+            { id: 13, nama: "Kawah Papandayan", wilayah: "Kab. Garut", kunjungan: 62300 },
+            { id: 14, nama: "Situ Bagendit", wilayah: "Kab. Garut", kunjungan: 41200 },
+            { id: 15, nama: "Cipanas Garut", wilayah: "Kab. Garut", kunjungan: 73100 },
+            { id: 16, nama: "Curug Cikaso", wilayah: "Kab. Sukabumi", kunjungan: 32400 },
+            { id: 17, nama: "Geopark Ciletuh", wilayah: "Kab. Sukabumi", kunjungan: 88700 },
+            { id: 18, nama: "Pantai Pelabuhan Ratu", wilayah: "Kab. Sukabumi", kunjungan: 94200 },
+            { id: 19, nama: "Situ Gunung Suspension Bridge", wilayah: "Kab. Sukabumi", kunjungan: 105300 },
+            { id: 20, nama: "Taman Bunga Nusantara", wilayah: "Kab. Cianjur", kunjungan: 82600 },
+            { id: 21, nama: "Kebun Raya Cibodas", wilayah: "Kab. Cianjur", kunjungan: 118400 },
+            { id: 22, nama: "Curug Citambur", wilayah: "Kab. Cianjur", kunjungan: 27800 },
+            { id: 23, nama: "Situs Gunung Padang", wilayah: "Kab. Cianjur", kunjungan: 38900 },
+            { id: 24, nama: "Keraton Kasepuhan", wilayah: "Kota Cirebon", kunjungan: 56400 },
+            { id: 25, nama: "Taman Sari Gua Sunyaragi", wilayah: "Kota Cirebon", kunjungan: 49200 },
+            { id: 26, nama: "Batik Trusmi", wilayah: "Kab. Cirebon", kunjungan: 64100 },
+            { id: 27, nama: "Telaga Remis", wilayah: "Kab. Kuningan", kunjungan: 35600 },
+            { id: 28, nama: "Waduk Darma", wilayah: "Kab. Kuningan", kunjungan: 52800 },
+            { id: 29, nama: "Curug Putri Palutungan", wilayah: "Kab. Kuningan", kunjungan: 29400 },
+            { id: 30, nama: "Gedung Linggarjati", wilayah: "Kab. Kuningan", kunjungan: 24500 },
+            { id: 31, nama: "Terasering Panyaweuyan", wilayah: "Kab. Majalengka", kunjungan: 46700 },
+            { id: 32, nama: "Curug Cipeuteuy", wilayah: "Kab. Majalengka", kunjungan: 31200 },
+            { id: 33, nama: "Situ Cipanten", wilayah: "Kab. Majalengka", kunjungan: 43800 },
+            { id: 34, nama: "Jatiluhur Water World", wilayah: "Kab. Purwakarta", kunjungan: 61500 },
+            { id: 35, nama: "Taman Air Mancur Sri Baduga", wilayah: "Kab. Purwakarta", kunjungan: 79200 },
+            { id: 36, nama: "Gunung Parang", wilayah: "Kab. Purwakarta", kunjungan: 19800 },
+            { id: 37, nama: "Sari Ater Hot Spring", wilayah: "Kab. Subang", kunjungan: 132000 },
+            { id: 38, nama: "Curug Cijalu", wilayah: "Kab. Subang", kunjungan: 26400 },
+            { id: 39, nama: "Pantai Pondok Bali", wilayah: "Kab. Subang", kunjungan: 28900 },
+            { id: 40, nama: "Pantai Karangsong", wilayah: "Kab. Indramayu", kunjungan: 34500 },
+            { id: 41, nama: "Pulau Biawak", wilayah: "Kab. Indramayu", kunjungan: 14200 },
+            { id: 42, nama: "Situ Cileunca", wilayah: "Kab. Bandung", kunjungan: 58300 },
+            { id: 43, nama: "Tebing Keraton", wilayah: "Kab. Bandung Barat", kunjungan: 47600 },
+            { id: 44, nama: "Dusun Bambu", wilayah: "Kab. Bandung Barat", kunjungan: 91400 },
+            { id: 45, nama: "Orchid Forest Cikole", wilayah: "Kab. Bandung Barat", kunjungan: 115200 },
+            { id: 46, nama: "The Great Asia Africa", wilayah: "Kab. Bandung Barat", kunjungan: 128700 },
+            { id: 47, nama: "Curug Cimahi (Rainbow Waterfall)", wilayah: "Kab. Bandung Barat", kunjungan: 42100 },
+            { id: 48, nama: "Stone Garden Citatah", wilayah: "Kab. Bandung Barat", kunjungan: 33900 },
+            { id: 49, nama: "Gunung Galunggung", wilayah: "Kab. Tasikmalaya", kunjungan: 67400 },
+            { id: 50, nama: "Kampung Naga", wilayah: "Kab. Tasikmalaya", kunjungan: 39500 },
+            { id: 51, nama: "Pantai Cipatujah", wilayah: "Kab. Tasikmalaya", kunjungan: 31800 },
+            { id: 52, nama: "Situ Gede Tasikmalaya", wilayah: "Kota Tasikmalaya", kunjungan: 44200 },
+            { id: 53, nama: "Situ Lengkong Panjalu", wilayah: "Kab. Ciamis", kunjungan: 51600 },
+            { id: 54, nama: "Astana Gede Kawali", wilayah: "Kab. Ciamis", kunjungan: 22400 },
+            { id: 55, nama: "Curug Tujuh Cibolang", wilayah: "Kab. Ciamis", kunjungan: 25100 },
+            { id: 56, nama: "Waduk Jatigede", wilayah: "Kab. Sumedang", kunjungan: 74500 },
+            { id: 57, nama: "Kampung Toga", wilayah: "Kab. Sumedang", kunjungan: 36800 },
+            { id: 58, nama: "Curug Gorobog", wilayah: "Kab. Sumedang", kunjungan: 21300 },
+            { id: 59, nama: "Pantai Tanjung Pakis", wilayah: "Kab. Karawang", kunjungan: 45900 },
+            { id: 60, nama: "Candi Jiwa Batujaya", wilayah: "Kab. Karawang", kunjungan: 18700 },
+            { id: 61, nama: "Curug Cigentis", wilayah: "Kab. Karawang", kunjungan: 37400 },
+            { id: 62, nama: "Taman Buaya Indonesia Jaya", wilayah: "Kab. Bekasi", kunjungan: 28100 },
+            { id: 63, nama: "Pantai Muara Beting", wilayah: "Kab. Bekasi", kunjungan: 19400 },
+            { id: 64, nama: "Situ Rawa Gede", wilayah: "Kota Bekasi", kunjungan: 33200 },
+            { id: 65, nama: "Masjid Kubah Mas", wilayah: "Kota Depok", kunjungan: 112000 }
+        ];
+
+        let populationData = [...defaultPopulation];
+        let selectedSampleIds = new Set();
+        let currentStats = {};
+        let barChartInstance = null;
+        let histChartInstance = null;
+        let outlierChartInstance = null;
+        let currentSlide = 0;
+
+        // 2. NAVIGASI TAB
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).classList.add('active');
+            renderCharts();
+        }
+
+        // 3. NOTIFIKASI TOAST
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-red-600' : (type === 'success' ? 'bg-emerald-600' : 'bg-indigo-900');
+            toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function formatNum(num, decimals = 0) {
+            return Number(num).toLocaleString('id-ID', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        // 4. SIMPLE RANDOM SAMPLING (FISHER-YATES)
+        function resampleSRS() {
+            const ids = populationData.map(d => d.id);
+            for (let i = ids.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [ids[i], ids[j]] = [ids[j], ids[i]];
+            }
+            const sampleSize = Math.min(30, ids.length);
+            selectedSampleIds = new Set(ids.slice(0, sampleSize));
+            updateAllCalculations();
+            showToast(`Berhasil mengacak ulang ${sampleSize} sampel unik!`, 'success');
+        }
+
+        // 5. UPLOAD CSV
+        function handleCSVUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const lines = e.target.result.split(/\r?\n/).filter(l => l.trim() !== '');
+                    if (lines.length < 61) {
+                        showToast('CSV harus memiliki minimal 60 baris data (plus 1 baris header).', 'error');
+                        return;
+                    }
+                    const parsed = [];
+                    for (let i = 1; i < lines.length; i++) {
+                        const cols = lines[i].split(',');
+                        if (cols.length >= 4) {
+                            const id = cols[0].trim();
+                            const nama = cols[1].trim();
+                            const wilayah = cols[2].trim();
+                            const kunjungan = parseFloat(cols[3].trim());
+                            if (!isNaN(kunjungan) && nama) {
+                                parsed.push({ id: id || i, nama, wilayah, kunjungan });
+                            }
+                        }
+                    }
+                    if (parsed.length < 60) {
+                        showToast('Data valid kurang dari 60 baris. Pastikan format: id,nama,wilayah,kunjungan', 'error');
+                        return;
+                    }
+                    populationData = parsed;
+                    resampleSRS();
+                    showToast(`Dataset CSV berhasil dimuat (${parsed.length} unit)!`, 'success');
+                } catch (err) {
+                    showToast('Gagal membaca file CSV. Periksa format file Anda.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // 6. MATEMATIKA STATISTIK (GAMMA, BETA, T-CDF)
+        function logGamma(z) {
+            const c = [
+                76.18009172947146, -86.50532032941677, 24.01409824083091,
+                -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5
+            ];
+            let x = z, y = z, tmp = x + 5.5;
+            tmp -= (x + 0.5) * Math.log(tmp);
+            let ser = 1.000000000190015;
+            for (let j = 0; j < 6; j++) ser += c[j] / ++y;
+            return -tmp + Math.log(2.5066282746310005 * ser / x);
+        }
+
+        function betacf(a, b, x) {
+            const MAXIT = 100, EPS = 3e-7, FPMIN = 1e-30;
+            let qab = a + b, qap = a + 1, qam = a - 1;
+            let c = 1, d = 1 - qab * x / qap;
+            if (Math.abs(d) < FPMIN) d = FPMIN;
+            d = 1 / d;
+            let h = d;
+            for (let m = 1; m <= MAXIT; m++) {
+                let m2 = 2 * m;
+                let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+                d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+                c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+                d = 1 / d; h *= d * c;
+                aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+                d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+                c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+                d = 1 / d; let del = d * c; h *= del;
+                if (Math.abs(del - 1) < EPS) break;
+            }
+            return h;
+        }
+
+        function betainc(x, a, b) {
+            if (x === 0 || x === 1) return x;
+            let bt = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+            if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+            return 1 - bt * betacf(b, a, 1 - x) / b;
+        }
+
+        function tCDF(t, df) {
+            const x = df / (df + t * t);
+            const p = 0.5 * betainc(x, 0.5 * df, 0.5);
+            return t >= 0 ? 1 - p : p;
+        }
+
+        function getTCritical(alphaTwoTail, df) {
+            let low = 0, high = 20;
+            const target = 1 - alphaTwoTail / 2;
+            for (let i = 0; i < 50; i++) {
+                const mid = (low + high) / 2;
+                if (tCDF(mid, df) < target) low = mid;
+                else high = mid;
+            }
+            return (low + high) / 2;
+        }
+
+        function getQuantile(sortedArr, q) {
+            const pos = (sortedArr.length - 1) * q;
+            const base = Math.floor(pos);
+            const rest = pos - base;
+            if (sortedArr[base + 1] !== undefined) {
+                return sortedArr[base] + rest * (sortedArr[base + 1] - sortedArr[base]);
+            }
+            return sortedArr[base];
+        }
+
+        // 7. KALKULASI UTAMA
+        function updateAllCalculations() {
+            const mu0Input = parseFloat(document.getElementById('input-mu0').value);
+            const MU_0 = isNaN(mu0Input) ? 50000 : mu0Input;
+
+            const sampleItems = populationData.filter(d => selectedSampleIds.has(d.id));
+            const values = sampleItems.map(d => d.kunjungan);
+            const sorted = [...values].sort((a, b) => a - b);
+            const n = values.length;
+            const N = populationData.length;
+
+            const sum = values.reduce((a, b) => a + b, 0);
+            const mean = sum / n;
+            const median = getQuantile(sorted, 0.5);
+            const min = sorted[0];
+            const max = sorted[n - 1];
+            const range = max - min;
+
+            const variance = values.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / (n - 1);
+            const sd = Math.sqrt(variance);
+            const se = sd / Math.sqrt(n);
+
+            const q1 = getQuantile(sorted, 0.25);
+            const q3 = getQuantile(sorted, 0.75);
+            const iqr = q3 - q1;
+            const lowerFence = q1 - 1.5 * iqr;
+            const upperFence = q3 + 1.5 * iqr;
+            const outliers = sampleItems.filter(d => d.kunjungan < lowerFence || d.kunjungan > upperFence);
+
+            const df = n - 1;
+            const tCritTwo = getTCritical(0.05, df);
+            const ciLower = mean - tCritTwo * se;
+            const ciUpper = mean + tCritTwo * se;
+            const tStat = (mean - MU_0) / se;
+
+            const tail = document.getElementById('hypothesis-tail').value;
+            let pVal, tCritDisplay;
+            if (tail === 'two') {
+                pVal = 2 * (1 - tCDF(Math.abs(tStat), df));
+                tCritDisplay = `±${formatNum(tCritTwo, 4)}`;
+            } else if (tail === 'right') {
+                pVal = 1 - tCDF(tStat, df);
+                tCritDisplay = `+${formatNum(getTCritical(0.10, df), 4)}`;
+            } else {
+                pVal = tCDF(tStat, df);
+                tCritDisplay = `-${formatNum(getTCritical(0.10, df), 4)}`;
+            }
+
+            const rejectH0 = pVal < 0.05;
+
+            currentStats = {
+                MU_0, N, n, df, sum, mean, median, min, max, range, sd, se,
+                q1, q3, iqr, lowerFence, upperFence, outliers,
+                ciLower, ciUpper, tCritTwo, tStat, pVal, tCritDisplay, rejectH0, tail,
+                sampleItems, sorted
+            };
+
+            renderUI();
+        }
+
+        // 8. RENDER UI KE SEMUA TAB
+        function renderUI() {
+            const s = currentStats;
+
+            // Header & Tab 1
+            document.getElementById('header-N').textContent = s.N;
+            document.getElementById('header-n').textContent = s.n;
+            document.getElementById('header-mu0').textContent = formatNum(s.MU_0, 0);
+            document.getElementById('t1-mu0-display').textContent = formatNum(s.MU_0, 0);
+            document.getElementById('t1-N').textContent = s.N;
+            document.getElementById('t4-N-step').textContent = s.N;
+
+            const badgesContainer = document.getElementById('selected-ids-badges');
+            const sortedIds = Array.from(selectedSampleIds).sort((a, b) => a - b);
+            badgesContainer.innerHTML = sortedIds.map(id =>
+                `<span class="px-2 py-0.5 bg-white border border-indigo-200 text-indigo-900 text-xs font-semibold rounded-md">ID ${id}</span>`
+            ).join('');
+
+            // Tab 2: Ukuran Statistik
+            document.getElementById('stat-n').textContent = s.n;
+            document.getElementById('stat-mean').textContent = formatNum(s.mean, 0);
+            document.getElementById('stat-median').textContent = formatNum(s.median, 0);
+            document.getElementById('stat-sd').textContent = formatNum(s.sd, 0);
+            document.getElementById('stat-min').textContent = formatNum(s.min, 0);
+            document.getElementById('stat-max').textContent = formatNum(s.max, 0);
+            document.getElementById('stat-range').textContent = formatNum(s.range, 0);
+            document.getElementById('stat-sum').textContent = formatNum(s.sum, 0);
+            renderSampleTable();
+
+            // Tab 3: Normal & Sampling
+            document.getElementById('stat-se').textContent = formatNum(s.se, 0);
+            document.getElementById('iqr-q1').textContent = formatNum(s.q1, 0);
+            document.getElementById('iqr-q3').textContent = formatNum(s.q3, 0);
+            document.getElementById('iqr-val').textContent = formatNum(s.iqr, 0);
+            document.getElementById('iqr-upper').textContent = formatNum(s.upperFence, 0);
+
+            const outlierBox = document.getElementById('outlier-list-box');
+            if (s.outliers.length === 0) {
+                outlierBox.innerHTML = `<span class="text-emerald-700 font-semibold">Tidak ditemukan outlier</span> pada 30 sampel terpilih berdasarkan metode IQR.`;
+            } else {
+                outlierBox.innerHTML = `<span class="text-red-600 font-semibold">Terdeteksi ${s.outliers.length} outlier:</span> ` +
+                    s.outliers.map(o => `${o.nama} (${formatNum(o.kunjungan)})`).join(', ');
+            }
+
+            const skewNote = s.mean > s.median * 1.1
+                ? 'Mean jauh lebih besar daripada Median, mengindikasikan distribusi menceng ke kanan (positively skewed).'
+                : 'Mean dan Median relatif berdekatan, mengindikasikan distribusi cukup simetris.';
+            document.getElementById('normality-comment').textContent =
+                `${skewNote} Dengan ukuran sampel n = ${s.n}, berdasarkan Teorema Limit Pusat (CLT), sebaran rata-rata sampel mendekati normal sehingga uji t satu sampel tetap dapat digunakan dengan catatan kehati-hatian terhadap outlier.`;
+
+            // Tab 4: Sampling & Estimasi
+            document.getElementById('t4-df').textContent = s.df;
+            document.getElementById('ci-result').textContent = `[${formatNum(s.ciLower, 0)} , ${formatNum(s.ciUpper, 0)}]`;
+            document.getElementById('ci-tcrit').textContent = formatNum(s.tCritTwo, 4);
+            document.getElementById('t4-mean').textContent = formatNum(s.mean, 0);
+            const fracText = `${s.n}/${s.N} (${formatNum((s.n / s.N) * 100, 1)}%)`;
+            document.getElementById('t4-fraction').textContent = fracText;
+            document.getElementById('t4-fraction-inline').textContent = fracText;
+
+            // Tab 5: Uji Hipotesis
+            document.getElementById('h0-text').innerHTML = `<strong>H<sub>0</sub>:</strong> &mu; = ${formatNum(s.MU_0, 0)} kunjungan/tahun`;
+            const h1Map = {
+                two: `<strong>H<sub>1</sub>:</strong> &mu; &ne; ${formatNum(s.MU_0, 0)} kunjungan/tahun (Uji Dua Arah)`,
+                right: `<strong>H<sub>1</sub>:</strong> &mu; &gt; ${formatNum(s.MU_0, 0)} kunjungan/tahun (Uji Satu Arah Kanan)`,
+                left: `<strong>H<sub>1</sub>:</strong> &mu; &lt; ${formatNum(s.MU_0, 0)} kunjungan/tahun (Uji Satu Arah Kiri)`
+            };
+            document.getElementById('h1-text').innerHTML = h1Map[s.tail];
+            document.getElementById('t5-df').textContent = s.df;
+            document.getElementById('t5-tstat').textContent = formatNum(s.tStat, 4);
+            document.getElementById('t5-tcrit').textContent = s.tCritDisplay;
+            document.getElementById('t5-pval').textContent = s.pVal < 0.0001 ? '< 0,0001' : formatNum(s.pVal, 4);
+
+            const decBox = document.getElementById('decision-box');
+            if (s.rejectH0) {
+                decBox.className = 'p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 text-sm mb-6';
+                decBox.innerHTML = `<strong>Keputusan: TOLAK H<sub>0</sub></strong> (p-value = ${s.pVal < 0.0001 ? '< 0,0001' : formatNum(s.pVal, 4)} &lt; &alpha; = 0,05). Terdapat bukti statistik yang cukup bahwa rerata kunjungan objek wisata berbeda secara signifikan dari patokan ${formatNum(s.MU_0, 0)}.`;
+            } else {
+                decBox.className = 'p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-sm mb-6';
+                decBox.innerHTML = `<strong>Keputusan: GAGAL TOLAK H<sub>0</sub></strong> (p-value = ${formatNum(s.pVal, 4)} &ge; &alpha; = 0,05). Belum terdapat bukti statistik yang cukup bahwa rerata kunjungan objek wisata berbeda dari patokan ${formatNum(s.MU_0, 0)}.`;
+            }
+
+            document.getElementById('business-meaning').textContent = s.rejectH0
+                ? `Dengan rata-rata sampel sebesar ${formatNum(s.mean, 0)} kunjungan (berbeda signifikan dari target ${formatNum(s.MU_0, 0)}), pengelola pariwisata daerah perlu menyesuaikan strategi. Jika rata-rata berada di atas target, fokus dapat diarahkan pada pemerataan kunjungan ke destinasi yang masih sepi.`
+                : `Rata-rata kunjungan sampel sebesar ${formatNum(s.mean, 0)} belum menunjukkan perbedaan signifikan dari target ${formatNum(s.MU_0, 0)}. Pengelola disarankan mengevaluasi kinerja per kategori destinasi sebelum mengambil keputusan anggaran besar.`;
+
+            renderCharts();
+            renderSlide();
+        }
+
+        function renderSampleTable() {
+            const query = document.getElementById('search-sample').value.toLowerCase();
+            const tbody = document.getElementById('sample-table-body');
+            const filtered = currentStats.sampleItems.filter(d =>
+                d.nama.toLowerCase().includes(query) || d.wilayah.toLowerCase().includes(query)
+            );
+            tbody.innerHTML = filtered.map((d, idx) => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="px-4 py-2.5 text-slate-500">${idx + 1}</td>
+                    <td class="px-4 py-2.5 font-medium text-indigo-900">ID ${d.id}</td>
+                    <td class="px-4 py-2.5 font-semibold text-slate-900">${d.nama}</td>
+                    <td class="px-4 py-2.5 text-slate-600">${d.wilayah}</td>
+                    <td class="px-4 py-2.5 text-right font-mono text-slate-800">${formatNum(d.kunjungan)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // 9. RENDER GRAFIK (CHART.JS)
+        function renderCharts() {
+            const s = currentStats;
+            if (!s.sampleItems) return;
+
+            // Bar Chart 30 Sampel (Tab 2)
+            if (barChartInstance) barChartInstance.destroy();
+            const ctxBar = document.getElementById('sampleBarChart').getContext('2d');
+            barChartInstance = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: s.sampleItems.map(d => d.nama.length > 14 ? d.nama.slice(0, 14) + '…' : d.nama),
+                    datasets: [{
+                        label: 'Kunjungan (2024)',
+                        data: s.sampleItems.map(d => d.kunjungan),
+                        backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                        borderColor: '#059669',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { font: { size: 10 }, maxRotation: 45, minRotation: 45 } },
+                        y: { ticks: { callback: v => formatNum(v / 1000, 0) + 'k' } }
+                    }
+                }
+            });
+
+            // Histogram (Tab 3)
+            const binCount = 6;
+            const binWidth = (s.max - s.min) / binCount || 1;
+            const bins = Array(binCount).fill(0);
+            const binLabels = [];
+            for (let i = 0; i < binCount; i++) {
+                const start = s.min + i * binWidth;
+                const end = start + binWidth;
+                binLabels.push(`${formatNum(start / 1000, 0)}k–${formatNum(end / 1000, 0)}k`);
+            }
+            s.sorted.forEach(v => {
+                let idx = Math.floor((v - s.min) / binWidth);
+                if (idx >= binCount) idx = binCount - 1;
+                bins[idx]++;
+            });
+
+            if (histChartInstance) histChartInstance.destroy();
+            const ctxHist = document.getElementById('histogramChart').getContext('2d');
+            histChartInstance = new Chart(ctxHist, {
+                type: 'bar',
+                data: {
+                    labels: binLabels,
+                    datasets: [{
+                        label: 'Frekuensi',
+                        data: bins,
+                        backgroundColor: 'rgba(49, 46, 129, 0.85)',
+                        borderColor: '#1e1b4b',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+
+            // Outlier Scatter Plot (Tab 3)
+            const normalPoints = s.sampleItems
+                .filter(d => d.kunjungan >= s.lowerFence && d.kunjungan <= s.upperFence)
+                .map((d, idx) => ({ x: idx + 1, y: d.kunjungan, label: d.nama }));
+            const outlierPoints = s.outliers
+                .map((d, idx) => ({ x: normalPoints.length + idx + 1, y: d.kunjungan, label: d.nama }));
+
+            if (outlierChartInstance) outlierChartInstance.destroy();
+            const ctxOut = document.getElementById('outlierChart').getContext('2d');
+            outlierChartInstance = new Chart(ctxOut, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        { label: 'Observasi Normal', data: normalPoints, backgroundColor: '#10b981', pointRadius: 5 },
+                        { label: 'Outlier (IQR)', data: outlierPoints, backgroundColor: '#ef4444', pointRadius: 7, pointStyle: 'rectRot' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: { label: ctx => `${ctx.raw.label}: ${formatNum(ctx.raw.y)} kunjungan` }
+                        }
+                    },
+                    scales: {
+                        x: { display: false },
+                        y: { ticks: { callback: val => formatNum(val / 1000, 0) + 'k' } }
+                    }
+                }
+            });
+        }
+
+        // 10. MODE PRESENTASI (10 SLIDE)
+        function openPresentation() {
+            document.getElementById('presentation-modal').classList.remove('hidden');
+            renderSlide();
+        }
+        function closePresentation() {
+            document.getElementById('presentation-modal').classList.add('hidden');
+        }
+        function getSlides() {
+            const s = currentStats;
+            return [
+                {
+                    title: "1. Judul & Sumber Data",
+                    html: `
+                        <div class="text-center space-y-4">
+                            <span class="px-3 py-1 bg-indigo-500/20 text-indigo-300 text-xs font-bold rounded-full border border-indigo-400/30">Kelompok 1 &bull; Statistika Bisnis &amp; Analitika Data</span>
+                            <h2 class="text-2xl sm:text-4xl font-extrabold text-white">Analisis Kunjungan Objek Wisata Jawa Barat (2024)</h2>
+                            <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">Sumber Data: Open Data Jawa Barat / BPS Provinsi Jawa Barat &bull; Unit Analisis: 1 Baris = 1 Objek Wisata Unik</p>
+                        </div>`
+                },
+                {
+                    title: "2. Masalah Bisnis & Definisi Data",
+                    html: `
+                        <h3 class="text-2xl font-bold text-emerald-400 mb-4">Masalah Bisnis &amp; Patokan Awal</h3>
+                        <ul class="space-y-3 text-slate-200 text-sm sm:text-base">
+                            <li><strong>Pertanyaan Statistik:</strong> Apakah rerata kunjungan per objek wisata di Jawa Barat (2024) berbeda dari patokan <strong>&mu;<sub>0</sub> = ${formatNum(s.MU_0, 0)}</strong>?</li>
+                            <li><strong>Populasi:</strong> Seluruh objek wisata terdata di Jawa Barat tahun 2024 (N = ${s.N}).</li>
+                            <li><strong>Variabel:</strong> Jumlah kunjungan wisatawan (numerik rasio).</li>
+                        </ul>`
+                },
+                {
+                    title: "3. Populasi, Kerangka & Sampel",
+                    html: `
+                        <h3 class="text-2xl font-bold text-emerald-400 mb-4">Desain Pengambilan Sampel (SRS)</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                            <div class="p-4 bg-slate-800 rounded-xl border border-slate-700">
+                                <div class="text-slate-400">Kerangka Populasi</div>
+                                <div class="text-2xl font-bold text-white mt-1">N = ${s.N} unit unik</div>
+                            </div>
+                            <div class="p-4 bg-slate-800 rounded-xl border border-slate-700">
+                                <div class="text-slate-400">Sampel Acak Sederhana</div>
+                                <div class="text-2xl font-bold text-emerald-400 mt-1">n = ${s.n} unit (tanpa pengembalian)</div>
+                            </div>
+                        </div>
+                        <p class="text-slate-300 text-sm mt-4">Pengacakan dilakukan dengan algoritma Fisher-Yates untuk memastikan setiap unit memiliki peluang terpilih yang sama.</p>`
+                },
+                {
+                    title: "4. Statistik Deskriptif",
+                    html: `
+                        <h3 class="text-2xl font-bold text-emerald-400 mb-4">Ukuran Pemusatan &amp; Penyebaran (n = ${s.n})</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
+                            <div class="p-3 bg-slate-800 rounded-xl"><span class="text-slate-400 block text-xs">Mean</span><strong class="text-lg">${formatNum(s.mean, 0)}</strong></div>
+                            <div class="p-3 bg-slate-800 rounded-xl"><span class="text-slate-400 block text-xs">Median</span><strong class="text-lg">${formatNum(s.median, 0)}</strong></div>
+                            <div class="p-3 bg-slate-800 rounded-xl"><span class="text-slate-400 block text-xs">Simpangan Baku (s)</span><strong class="text-lg">${formatNum(s.sd, 0)}</strong></div>
+                            <div class="p-3 bg-slate-800 rounded-xl"><span class="text-slate-400 block text-xs">Minimum</span><strong class="text-lg">${formatNum(s.min, 0)}</strong></div>
+                            <div class="p-3 bg-slate-800 rounded-xl"><span class="text-slate-400 block text-xs">Maksimum</span><strong class="text-lg">${formatNum(s.max, 0)}</strong></div>
+                            <div class="p-3 bg-slate-800 rounded-xl"><span class="text-slate-400 block text-xs">Rentang</span><strong class="text-lg">${formatNum(s.range, 0)}</strong></div>
+                        </div>`
+                },
+                {
+                    title: "5. Grafik & Distribusi",
+                    html: `
+                        <h3 class="text-2xl font-bold text-emerald-400 mb-4">Bentuk Distribusi &amp; Outlier</h3>
+                        <p class="text-slate-200 text-sm sm:text-base mb-3">Berdasarkan metode IQR (Q1 = ${formatNum(s.q1, 0)}, Q3 = ${formatNum(s.q3, 0)}), ditemukan <strong>${s.outliers.length} outlier</strong> pada sampel.</p>
+                        <p class="text-slate-300 text-sm">Distribusi data kunjungan cenderung menceng ke kanan karena adanya beberapa destinasi super-populer. Namun dengan n = ${s.n}, Teorema Limit Pusat mendukung penggunaan uji t.</p>`
+                },
+                {
+                    title: "6. Standard Error & Interval 95%",
+                    html: `
+                        <h3 class="text-2xl font-bold text-emerald-400 mb-4">Ketidakpastian &amp; Estimasi Interval</h3>
+                        <div class="space-y-3 text-slate-200 text-sm sm:text-base">
+                            <div><strong>Standard Error (SE = s/&radic;n):</strong> ${formatNum(s.se, 0)}</div>
+                            <div><strong>Interval Kepercayaan 95% (df = ${s.df}):</strong></div>
+                            <div class="text-2xl font-extrabold text-emerald-400">[${formatNum(s.ciLower, 0)} , ${formatNum(s.ciUpper, 0)}]</div>
+                            <p class="text-xs text-slate-400">Kita 95% yakin bahwa rerata kunjungan populasi (&mu;) berada di dalam rentang tersebut.</p>
+                        </div>`
+                },
+                {
+                    title: "7. Hipotesis & Hasil Uji",
+                    html: `
+                        <h3 class="text-2xl font-bold text-emerald-400 mb-4">Uji t Satu Sampel (&alpha; = 0,05)</h3>
+                        <div class="space-y-2 text-sm sm:text-base text-slate-200">
+                            <div><strong>H<sub>0</sub>:</strong> &mu; = ${formatNum(s.MU_0, 0)} &nbsp;|&nbsp; <strong>t-hitung:</strong> ${formatNum(s.tStat, 4)} &nbsp;|&nbsp; <strong>p-value:</strong> ${s.pVal < 0.0001 ? '< 0,0001' : formatNum(s.pVal, 4)}</div>
+                            <div class="p-4 mt-3 rounded-xl ${s.rejectH0 ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-200' : 'bg-amber-500/20 border border-amber-500/40 text-amber-200'} font-bold">
+                                Keputusan: ${s.rejectH0 ? 'TOLAK H0' : 'GAGAL TOLAK H0'}
+                            </div>
+                        </div>`
+                },
+                {
+                    title: "8. Makna Bisnis",
+                    html: `
+                        <h3 class="text-2xl font-bold text-emerald-400 mb-4">Implikasi Manajerial</h3>
+                        <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+                            ${s.rejectH0
+                                ? `Rerata kunjungan (${formatNum(s.mean, 0)}) berbeda signifikan dari patokan ${formatNum(s.MU_0, 0)}. Pemerintah daerah perlu menyeimbangkan promosi agar destinasi non-unggulan juga mengalami peningkatan kunjungan.`
+                                : `Rerata kunjungan (${formatNum(s.mean, 0)}) belum berbeda signifikan dari patokan ${formatNum(s.MU_0, 0)}. Diperlukan evaluasi segmen destinasi sebelum mengubah target tahunan.`}
+                        </p>`
+                },
+                {
+                    title: "9. Keterbatasan",
+                    html: `
+                        <h3 class="text-2xl font-bold text-emerald-400 mb-4">Keterbatasan &amp; Kejujuran Inferensi</h3>
+                        <ul class="space-y-2 text-slate-300 text-sm list-disc list-inside">
+                            <li>Hasil hanya berlaku untuk objek wisata terdata di Jawa Barat tahun 2024.</li>
+                            <li>Bukan bukti hubungan sebab-akibat (kausalitas).</li>
+                            <li>Keberadaan outlier memengaruhi nilai mean dan simpangan baku.</li>
+                        </ul>`
+                },
+                {
+                    title: "10. Penutup",
+                    html: `
+                        <div class="text-center space-y-4">
+                            <h2 class="text-3xl font-extrabold text-emerald-400">Terima Kasih</h2>
+                            <p class="text-slate-300 text-base">Sesi Tanya Jawab &amp; Diskusi Kelompok 1</p>
+                        </div>`
+                }
+            ];
+        }
+
+        function renderSlide() {
+            const slides = getSlides();
+            const slide = slides[currentSlide];
+            document.getElementById('slide-num').textContent = currentSlide + 1;
+            document.getElementById('slide-title-bar').textContent = slide.title;
+            document.getElementById('slide-content').innerHTML = slide.html;
+
+            const dots = document.getElementById('slide-dots');
+            dots.innerHTML = slides.map((_, idx) =>
+                `<button onclick="goToSlide(${idx})" class="w-2.5 h-2.5 rounded-full transition cursor-pointer ${idx === currentSlide ? 'bg-emerald-400 scale-125' : 'bg-slate-700 hover:bg-slate-500'}"></button>`
+            ).join('');
+        }
+
+        function nextSlide() { if (currentSlide < 9) { currentSlide++; renderSlide(); } }
+        function prevSlide() { if (currentSlide > 0) { currentSlide--; renderSlide(); } }
+        function goToSlide(idx) { currentSlide = idx; renderSlide(); }
+
+        window.onload = function() {
+            resampleSRS();
+        };
+    </script>
+</body>
+</html>
